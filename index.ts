@@ -7,6 +7,7 @@ import {
 import {
   Container,
   type EditorComponent,
+  matchesKey,
   type SelectItem,
   SelectList,
   Text,
@@ -212,7 +213,7 @@ async function openJumpNavigator(pi: ExtensionAPI, ctx: ExtensionContext): Promi
       container.addChild(new Text(theme.fg("accent", theme.bold("Jump transcript")), 1, 0));
       container.addChild(
         new Text(
-          theme.fg("dim", "Enter jumps to the message in cmux scrollback. Esc closes."),
+          theme.fg("dim", "j/k or Up/Down moves. Enter jumps. Esc closes."),
           1,
           0,
         ),
@@ -238,7 +239,12 @@ async function openJumpNavigator(pi: ExtensionAPI, ctx: ExtensionContext): Promi
         render: (width) => container.render(width),
         invalidate: () => container.invalidate(),
         handleInput: (data) => {
-          list.handleInput?.(data);
+          const listInput = matchesKey(data, "k")
+            ? "\x1b[A"
+            : matchesKey(data, "j")
+              ? "\x1b[B"
+              : data;
+          list.handleInput?.(listInput);
           tui.requestRender();
         },
       };
